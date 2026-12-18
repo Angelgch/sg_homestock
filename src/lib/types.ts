@@ -1,0 +1,17 @@
+export type StockStatus = 'have' | 'low' | 'out';
+export type ShoppingStatus = 'pending' | 'bought';
+export type Location = 'refri' | 'alacena' | 'congelador';
+
+export type InventoryItem = {
+  id: string;
+  name: string;
+  category: string;
+  location: Location;
+  status: StockStatus;
+};
+
+export type ShoppingItem = {
+  id: string;
+  name: string;
+  status: ShoppingStatus;
+};
