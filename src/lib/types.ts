@@ -15,3 +15,11 @@ export type ShoppingItem = {
   name: string;
   status: ShoppingStatus;
 };
+
+export type Activity = {
+  id: string;
+  actor: string;
+  action: string;
+  item_name: string;
+  created_at: string;
+};

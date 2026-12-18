@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import History from '@/components/History';
 import { useStore } from '@/lib/store';
 import { FEATURES } from '@/lib/features';
 
@@ -29,6 +30,7 @@ export default function Home() {
           Cocina (próximamente)
         </p>
       )}
+      <History />
     </>
   );
 }
