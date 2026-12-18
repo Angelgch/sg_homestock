@@ -10,6 +10,7 @@ export async function PATCH(req: Request, { params }: Context) {
   const status = text(body.status);
   if (!isId(id)) return fail('Id inválido');
   if (!['have', 'low', 'out'].includes(status)) return fail('Estado inválido');
+  const action = { have: 'marcó que hay', low: 'marcó que queda poco', out: 'marcó que ya no queda' }[status as 'have' | 'low' | 'out'];
 
   const house = await getHouseId();
   const rows = await sql`
@@ -20,7 +21,7 @@ export async function PATCH(req: Request, { params }: Context) {
       RETURNING *
     ), log AS (
       INSERT INTO activity_log (house_id, actor, action, item_name)
-      SELECT house_id, updated_by, 'cambió el estado de', name FROM item
+      SELECT house_id, updated_by, ${action}::text, name FROM item
     )
     SELECT id::text AS id, name, category, location, status FROM item`;
   if (!rows[0]) return fail('No encontrado', 404);

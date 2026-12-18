@@ -4,12 +4,14 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { BellButton, NotificationsProvider } from './NotificationBell';
 
 const links = [
   { href: '/', label: 'Inicio' },
   { href: '/inventario', label: 'Inventario' },
   { href: '/compras', label: 'Compras' },
   { href: '/mercado', label: 'Mercado' },
+  { href: '/casa', label: 'Casa' },
 ];
 
 function Brand() {
@@ -70,11 +72,14 @@ export default function NavMenu({ houseName, member }: { houseName: string; memb
   }, [open]);
 
   return (
-    <>
+    <NotificationsProvider>
       {/* PC: menú lateral fijo */}
       <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col gap-6 border-r-2 border-black bg-white p-4 md:flex">
         <Link href="/"><Brand /></Link>
-        <NavLinks />
+        <div className="flex flex-col gap-2">
+          <NavLinks />
+          <BellButton variant="row" />
+        </div>
         <Who houseName={houseName} member={member} />
       </aside>
 
@@ -93,6 +98,7 @@ export default function NavMenu({ houseName, member }: { houseName: string; memb
             <span className="h-0.5 w-5 bg-black" />
           </button>
           <Link href="/"><Brand /></Link>
+          <BellButton variant="icon" />
         </div>
       </header>
 
@@ -122,6 +128,6 @@ export default function NavMenu({ houseName, member }: { houseName: string; memb
           <Who houseName={houseName} member={member} />
         </div>
       </div>
-    </>
+    </NotificationsProvider>
   );
 }
