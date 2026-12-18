@@ -8,6 +8,7 @@ export type InventoryItem = {
   category: string;
   location: Location;
   status: StockStatus;
+  quantity_text?: string | null;
 };
 
 export type ShoppingItem = {

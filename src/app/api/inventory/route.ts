@@ -5,7 +5,7 @@ import { fail, getHouseId, readBody, text } from '@/lib/api';
 export async function GET() {
   const house = await getHouseId();
   const items = await sql`
-    SELECT id::text AS id, name, category, location, status
+    SELECT id::text AS id, name, category, location, status, quantity_text
     FROM inventory_items WHERE house_id = ${house} ORDER BY name`;
   return NextResponse.json(items);
 }

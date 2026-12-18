@@ -14,6 +14,7 @@ export default function ItemCard({ item }: { item: InventoryItem }) {
         <div>
           <h2 className="text-lg font-bold">{item.name}</h2>
           <p className="text-sm text-neutral-600">{item.category}, {item.location}</p>
+          {item.quantity_text && <p className="text-sm font-medium">{item.quantity_text}</p>}
         </div>
         <button onClick={() => cycleStatus(item.id)} aria-label={`Cambiar estado de ${item.name}`}>
           <StatusBadge status={item.status} />
