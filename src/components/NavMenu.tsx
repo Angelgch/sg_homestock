@@ -11,6 +11,7 @@ const links = [
   { href: '/inventario', label: 'Inventario' },
   { href: '/compras', label: 'Compras' },
   { href: '/mercado', label: 'Mercado' },
+  { href: '/gastos', label: 'Gastos' },
   { href: '/casa', label: 'Casa' },
 ];
 
