@@ -1,16 +1,21 @@
 import { NextResponse } from 'next/server';
-import { sql } from './db';
+import { getSession } from './session';
 
-// Temporal: hasta la Fase 5 todo pertenece a la casa de prueba
-export async function getHouseId(): Promise<number> {
-  const rows = await sql`SELECT id FROM houses WHERE invite_code = 'CASA01'`;
-  if (!rows[0]) throw new Error('No existe la casa CASA01');
-  return rows[0].id;
+async function requireSession() {
+  const session = await getSession();
+  if (!session) throw new Error('Sin sesión');
+  return session;
 }
 
+export async function getHouseId(): Promise<number> {
+  return (await requireSession()).houseId;
+}
+
+// El autor sale de la cookie, no de lo que envíe el navegador
 export async function readBody(req: Request): Promise<Record<string, unknown>> {
   const body = await req.json().catch(() => null);
-  return body && typeof body === 'object' ? body : {};
+  const { member } = await requireSession();
+  return { ...(body && typeof body === 'object' ? body : {}), actor: member };
 }
 
 export const text = (value: unknown, fallback = '') =>
