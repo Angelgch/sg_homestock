@@ -82,6 +82,7 @@ export default function MercadoPage() {
     <>
       <h1 className="mb-4 text-2xl font-black">Mercado</h1>
 
+      <div className="md:grid md:grid-cols-2 md:items-start md:gap-8">
       <form onSubmit={addLine} className="mb-6 space-y-3">
         <input value={form.name} onChange={set('name')} maxLength={80} placeholder="Producto (ej. Arroz)" aria-label="Producto" className={input} />
         <input value={form.description} onChange={set('description')} maxLength={80} placeholder="Descripción (ej. 1 kg, marca)" aria-label="Descripción" className={input} />
@@ -91,6 +92,8 @@ export default function MercadoPage() {
         </div>
         <button className="w-full rounded-lg border-2 border-black py-3 font-bold">Agregar a la suma</button>
       </form>
+
+      <div>
 
       {lines.length === 0 && <p className="text-neutral-600">Agrega lo que vas poniendo en el carrito.</p>}
       <ul className="space-y-3">
@@ -119,7 +122,7 @@ export default function MercadoPage() {
       {message && <p role="status" className="mt-4 font-bold">{message}</p>}
 
       {lines.length > 0 && (
-        <div className="sticky bottom-20 mt-6 rounded-xl border-2 border-black bg-white p-4 shadow-[4px_4px_0px_0px_#000]">
+        <div className="sticky bottom-4 mt-6 rounded-xl border-2 border-black bg-white p-4 shadow-[4px_4px_0px_0px_#000]">
           <div className="mb-3 flex items-baseline justify-between">
             <span className="font-medium">Total ({lines.length} productos)</span>
             <span className="text-2xl font-black">{money(total)}</span>
@@ -135,6 +138,8 @@ export default function MercadoPage() {
           </button>
         </div>
       )}
+      </div>
+      </div>
 
       <section className="mt-8">
         <h2 className="mb-2 text-lg font-bold">Últimas compras</h2>

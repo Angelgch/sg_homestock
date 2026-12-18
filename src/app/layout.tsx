@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Geist } from 'next/font/google';
 import Header from '@/components/Header';
-import BottomNav from '@/components/BottomNav';
+import NavMenu from '@/components/NavMenu';
 import Sync from '@/components/Sync';
 import Onboarding from '@/components/Onboarding';
 import HouseInfo from '@/components/HouseInfo';
@@ -18,22 +18,25 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const session = await getSession();
-  const main = 'mx-auto max-w-md px-4 pt-6 pb-28';
 
   return (
     <html lang="es">
       <body className={`${geist.className} antialiased`}>
-        <Header />
         {session ? (
           <StoreProvider>
-            <main className={main}>
-              <HouseInfo />
-              <Sync>{children}</Sync>
-            </main>
-            <BottomNav />
+            <NavMenu houseName={session.houseName} member={session.member} />
+            <div className="md:pl-64">
+              <main className="mx-auto w-full max-w-md px-4 pt-6 pb-10 md:max-w-4xl md:px-8 md:pt-10">
+                <HouseInfo />
+                <Sync>{children}</Sync>
+              </main>
+            </div>
           </StoreProvider>
         ) : (
-          <main className={main}><Onboarding /></main>
+          <>
+            <Header />
+            <main className="mx-auto max-w-md px-4 pt-6 pb-10"><Onboarding /></main>
+          </>
         )}
       </body>
     </html>

@@ -16,7 +16,7 @@ export default function ComprasPage() {
   }
 
   return (
-    <>
+    <div className="md:max-w-xl">
       <h1 className="mb-4 text-2xl font-black">Lista de compras</h1>
       <form onSubmit={handleSubmit} className="mb-6 flex gap-2">
         <input
@@ -49,6 +49,6 @@ export default function ComprasPage() {
           </ul>
         </>
       )}
-    </>
+    </div>
   );
 }

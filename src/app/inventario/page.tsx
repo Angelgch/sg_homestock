@@ -20,7 +20,7 @@ export default function InventarioPage() {
   return (
     <>
       <h1 className="mb-4 text-2xl font-black">Inventario</h1>
-      <div className="mb-4 grid grid-cols-2 gap-3">
+      <div className="mb-4 grid grid-cols-2 gap-3 md:max-w-md">
         <label className="text-sm font-medium">
           Ubicación
           <select value={location} onChange={(e) => setLocation(e.target.value)} className={select}>
@@ -36,7 +36,7 @@ export default function InventarioPage() {
       </div>
       <p className="mb-3 text-sm text-neutral-600">Toca el estado para cambiarlo.</p>
       {visible.length === 0 && <p>No hay productos con estos filtros.</p>}
-      <ul className="space-y-4">
+      <ul className="grid gap-4 md:grid-cols-2">
         {visible.map((item) => <ItemCard key={item.id} item={item} />)}
       </ul>
     </>
