@@ -23,7 +23,11 @@ export async function POST(req: Request) {
     const quantity = Math.floor(Number(o.quantity));
     const price = Math.round(Number(o.price) * 100) / 100;
     if (!name || !(quantity >= 1 && quantity <= 999) || !(price >= 0 && price <= 100000)) return [];
-    return [{ name, description: text(o.description).slice(0, 80), quantity, price }];
+    return [{
+      name, description: text(o.description).slice(0, 80), quantity, price,
+      location: text(o.location).slice(0, 40) || null,
+      category: text(o.category).slice(0, 40) || null,
+    }];
   });
   if (items.length === 0 || items.length !== raw.length) return fail('Hay productos con datos inválidos');
 
@@ -34,7 +38,7 @@ export async function POST(req: Request) {
   const rows = await sql`
     WITH lines AS (
       SELECT * FROM jsonb_to_recordset(${json}::jsonb)
-        AS x(name text, description text, quantity int, price numeric)
+        AS x(name text, description text, quantity int, price numeric, location text, category text)
     ), purchase AS (
       INSERT INTO purchases (house_id, buyer, total)
       SELECT ${house}::int, ${actor}::text, COALESCE(SUM(quantity * price), 0) FROM lines
@@ -44,12 +48,18 @@ export async function POST(req: Request) {
       SELECT purchase.id, lines.name, lines.description, lines.quantity, lines.price
       FROM purchase, lines
     ), stock AS (
-      INSERT INTO inventory_items (house_id, name, status, quantity_text, updated_by)
-      SELECT DISTINCT ON (lower(name)) ${house}::int, name, 'have', NULLIF(description, ''), ${actor}::text
+      INSERT INTO inventory_items (house_id, name, status, quantity_text, location, category, updated_by)
+      SELECT DISTINCT ON (lower(name)) ${house}::int, name, 'have',
+             NULLIF(concat_ws(' · ', NULLIF(description, ''), CASE WHEN quantity > 1 THEN '×' || quantity END), ''),
+             (SELECT l.name FROM locations l WHERE l.house_id = ${house}::int AND lower(l.name) = lower(lines.location)),
+             (SELECT c.name FROM categories c WHERE c.house_id = ${house}::int AND lower(c.name) = lower(lines.category)),
+             ${actor}::text
       FROM lines ORDER BY lower(name)
       ON CONFLICT (house_id, lower(name)) DO UPDATE
         SET status = 'have',
             quantity_text = COALESCE(EXCLUDED.quantity_text, inventory_items.quantity_text),
+            location = COALESCE(EXCLUDED.location, inventory_items.location),
+            category = COALESCE(EXCLUDED.category, inventory_items.category),
             updated_by = EXCLUDED.updated_by,
             updated_at = NOW()
     ), done AS (

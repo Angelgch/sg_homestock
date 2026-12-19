@@ -15,6 +15,18 @@ export type ShoppingItem = {
   id: string;
   name: string;
   status: ShoppingStatus;
+  price: number | null;
+  description: string | null;
+  location: string | null;
+  category: string | null;
+};
+
+export type NewShopping = {
+  name: string;
+  price?: number | null;
+  description?: string | null;
+  location?: string | null;
+  category?: string | null;
 };
 
 export type Activity = {

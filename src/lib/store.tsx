@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import type { Activity, InventoryItem, Lists, ShoppingItem, StockStatus } from './types';
+import type { Activity, InventoryItem, ListItem, ListKind, Lists, NewShopping, ShoppingItem, StockStatus } from './types';
 
 const nextStatus: Record<StockStatus, StockStatus> = { have: 'low', low: 'out', out: 'have' };
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
@@ -83,15 +83,40 @@ function useStoreValue() {
     save(() => api(`/api/inventory/${id}`, 'PATCH', { status }), () => set(item.status));
   }
 
-  function addToShopping(name: string) {
-    const clean = name.trim();
-    if (!clean || isPending(clean)) return;
+  function addToShopping(input: NewShopping) {
+    const name = input.name.trim();
+    if (!name || isPending(name)) return;
     const id = `tmp-${Date.now()}`;
-    setShopping((prev) => [...prev, { id, name: clean, status: 'pending' }]);
+    setShopping((prev) => [
+      ...prev,
+      {
+        id, name, status: 'pending',
+        price: input.price ?? null,
+        description: input.description || null,
+        location: input.location ?? null,
+        category: input.category ?? null,
+      },
+    ]);
     save(
-      () => api('/api/shopping', 'POST', { name: clean }),
+      () => api('/api/shopping', 'POST', { ...input, name }),
       () => setShopping((prev) => prev.filter((s) => s.id !== id)),
     );
+  }
+
+  // Devuelve el nombre de la ubicación/categoría (la crea si no existe)
+  async function createListItem(kind: ListKind, name: string): Promise<string | null> {
+    const clean = name.trim();
+    if (!clean) return null;
+    const existing = lists[kind].find((l) => same(l.name, clean));
+    if (existing) return existing.name;
+    try {
+      const created = await api<ListItem>(`/api/lists/${kind}`, 'POST', { name: clean });
+      await refresh();
+      return created.name;
+    } catch {
+      setActionError('No se pudo crear.');
+      return null;
+    }
   }
 
   function markBought(item: ShoppingItem) {
@@ -115,7 +140,7 @@ function useStoreValue() {
   return {
     inventory, shopping, activity, lists, loading,
     error: actionError || syncError,
-    refresh, isPending, cycleStatus, addToShopping, markBought,
+    refresh, isPending, cycleStatus, addToShopping, markBought, createListItem,
   };
 }
 

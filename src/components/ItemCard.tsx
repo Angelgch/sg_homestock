@@ -24,7 +24,7 @@ export default function ItemCard({ item }: { item: InventoryItem }) {
       </div>
       {item.status !== 'have' && (
         <button
-          onClick={() => addToShopping(item.name)}
+          onClick={() => addToShopping({ name: item.name, description: item.quantity_text, location: item.location, category: item.category })}
           disabled={pending}
           className="mt-3 w-full rounded-lg border border-black py-2 font-medium disabled:border-neutral-300 disabled:text-neutral-500"
         >

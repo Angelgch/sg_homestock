@@ -1,9 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import ListSelect from '@/components/ListSelect';
 import { useStore } from '@/lib/store';
 
-type Line = { id: string; name: string; description: string; quantity: number; price: number };
+type Line = {
+  id: string; name: string; description: string; quantity: number; price: number;
+  location?: string | null; category?: string | null;
+};
 type Purchase = { id: string; buyer: string; total: number; items: number; created_at: string };
 
 const KEY = 'sg-mercado-borrador';
@@ -16,6 +20,7 @@ export default function MercadoPage() {
   const [loaded, setLoaded] = useState(false);
   const [history, setHistory] = useState<Purchase[]>([]);
   const [form, setForm] = useState({ name: '', description: '', quantity: '1', price: '' });
+  const [place, setPlace] = useState<{ location: string | null; category: string | null }>({ location: null, category: null });
   const [message, setMessage] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -56,7 +61,7 @@ export default function MercadoPage() {
     }
     setLines((prev) => [
       ...prev,
-      { id: `${Date.now()}-${Math.random()}`, name: form.name.trim(), description: form.description.trim(), quantity, price },
+      { id: `${Date.now()}-${Math.random()}`, name: form.name.trim(), description: form.description.trim(), quantity, price, location: place.location, category: place.category },
     ]);
     setForm({ name: '', description: '', quantity: '1', price: '' });
     setMessage('');
@@ -90,6 +95,10 @@ export default function MercadoPage() {
           <input value={form.quantity} onChange={set('quantity')} inputMode="numeric" placeholder="Cantidad" aria-label="Cantidad" className={input} />
           <input value={form.price} onChange={set('price')} inputMode="decimal" placeholder="Precio c/u (S/)" aria-label="Precio por unidad" className={input} />
         </div>
+        <div className="grid grid-cols-2 gap-3">
+          <ListSelect kind="locations" label="Ubicación" value={place.location} onChange={(v) => setPlace((p) => ({ ...p, location: v }))} />
+          <ListSelect kind="categories" label="Categoría" value={place.category} onChange={(v) => setPlace((p) => ({ ...p, category: v }))} />
+        </div>
         <button className="w-full rounded-lg border-2 border-black py-3 font-bold">Agregar a la suma</button>
       </form>
 
@@ -104,6 +113,9 @@ export default function MercadoPage() {
               <p className="truncate text-sm text-neutral-600">
                 {l.description && `${l.description}, `}{l.quantity} × {money(l.price)}
               </p>
+              {(l.location || l.category) && (
+                <p className="truncate text-xs capitalize text-neutral-600">{[l.location, l.category].filter(Boolean).join(' · ')}</p>
+              )}
             </div>
             <div className="flex shrink-0 items-center gap-3">
               <span className="font-bold">{money(l.quantity * l.price)}</span>

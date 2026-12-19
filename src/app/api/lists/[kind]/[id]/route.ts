@@ -20,6 +20,8 @@ export async function PATCH(req: Request, { params }: Context) {
                     WHERE id = $1 AND house_id = $2 AND NOT is_default
                     RETURNING id::text AS id, name, is_default),
             inv AS (UPDATE inventory_items SET ${column} = $3
+                    WHERE house_id = $2 AND lower(${column}) = lower((SELECT name FROM old))),
+            shop AS (UPDATE shopping_items SET ${column} = $3
                     WHERE house_id = $2 AND lower(${column}) = lower((SELECT name FROM old)))
        SELECT * FROM upd`,
       [id, await getHouseId(), name],
@@ -40,6 +42,8 @@ export async function DELETE(_req: Request, { params }: Context) {
   const rows = await sql.query(
     `WITH del AS (DELETE FROM ${table} WHERE id = $1 AND house_id = $2 AND NOT is_default RETURNING name),
           inv AS (UPDATE inventory_items SET ${column} = NULL
+                  WHERE house_id = $2 AND lower(${column}) IN (SELECT lower(name) FROM del)),
+          shop AS (UPDATE shopping_items SET ${column} = NULL
                   WHERE house_id = $2 AND lower(${column}) IN (SELECT lower(name) FROM del))
      SELECT name FROM del`,
     [id, await getHouseId()],
