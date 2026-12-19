@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Modal from '@/components/Modal';
 
 type Member = { id: string; name: string; role: 'admin' | 'member' };
 type Info = { me: { id: string; role: string }; houseName: string; code: string; members: Member[] };
@@ -10,6 +11,8 @@ const btn = 'rounded-lg border-2 border-black px-3 py-1 text-sm font-medium';
 export default function CasaPage() {
   const [info, setInfo] = useState<Info | null>(null);
   const [message, setMessage] = useState('');
+  const [cleaning, setCleaning] = useState(false);
+  const [word, setWord] = useState('');
 
   const load = useCallback(async () => {
     try {
@@ -80,6 +83,8 @@ export default function CasaPage() {
         <section className="mt-8 rounded-xl border-2 border-dashed border-black p-4">
           <h2 className="mb-3 font-bold">Zona de admin</h2>
           <div className="flex flex-wrap gap-2">
+            <a href="/api/export" download className={btn}>Exportar a Excel</a>
+            <button className={btn} onClick={() => setCleaning(true)}>Limpiar datos</button>
             <button
               className={btn}
               onClick={() => window.confirm('El código anterior dejará de servir para unirse. ¿Cambiarlo?') && call('/api/house/manage', 'POST')}
@@ -98,6 +103,35 @@ export default function CasaPage() {
           </div>
         </section>
       )}
+      <Modal open={cleaning} onClose={() => setCleaning(false)} title="Limpiar datos">
+        <p className="mb-2">
+          Esto borra el inventario, la lista de compras, las compras, los gastos y los movimientos.
+          Se mantienen los miembros, las ubicaciones y las categorías.
+        </p>
+        <p className="mb-3 text-sm">
+          Antes tienes que descargar el Excel con <strong>Exportar a Excel</strong> (vale por 30 minutos). No se puede deshacer.
+        </p>
+        <input
+          value={word}
+          onChange={(e) => setWord(e.target.value)}
+          placeholder="Escribe LIMPIAR"
+          aria-label="Escribe LIMPIAR para confirmar"
+          className="mb-3 w-full rounded-lg border-2 border-black p-3"
+        />
+        <button
+          disabled={word !== 'LIMPIAR'}
+          onClick={() => {
+            setCleaning(false);
+            call('/api/house/clean', 'POST', { confirm: word }, () => {
+              setWord('');
+              setMessage('Listo: la casa quedó en cero.');
+            });
+          }}
+          className="w-full rounded-lg bg-black py-3 font-bold text-white disabled:bg-neutral-400"
+        >
+          Limpiar todo
+        </button>
+      </Modal>
     </div>
   );
 }
