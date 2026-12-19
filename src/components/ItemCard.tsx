@@ -9,11 +9,13 @@ export default function ItemCard({ item }: { item: InventoryItem }) {
   const pending = isPending(item.name);
 
   return (
-    <li className="rounded-xl border-2 border-black bg-white p-4 shadow-[4px_4px_0px_0px_#000]">
+    <li className="p-4">
       <div className="flex items-center justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-bold">{item.name}</h2>
-          <p className="text-sm text-neutral-600">{item.category}, {item.location}</p>
+        <div className="min-w-0">
+          <h2 className="truncate text-lg font-bold">{item.name}</h2>
+          <p className="text-sm capitalize text-neutral-600">
+            {item.location ?? 'sin ubicación'} · {item.category ?? 'sin categoría'}
+          </p>
           {item.quantity_text && <p className="text-sm font-medium">{item.quantity_text}</p>}
         </div>
         <button onClick={() => cycleStatus(item.id)} aria-label={`Cambiar estado de ${item.name}`}>

@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import type { Activity, InventoryItem, ShoppingItem, StockStatus } from './types';
+import type { Activity, InventoryItem, Lists, ShoppingItem, StockStatus } from './types';
 
 const nextStatus: Record<StockStatus, StockStatus> = { have: 'low', low: 'out', out: 'have' };
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
@@ -16,6 +16,7 @@ function useStoreValue() {
   const [inventory, setInventory] = useState<InventoryItem[]>([]);
   const [shopping, setShopping] = useState<ShoppingItem[]>([]);
   const [activity, setActivity] = useState<Activity[]>([]);
+  const [lists, setLists] = useState<Lists>({ locations: [], categories: [] });
   const [loading, setLoading] = useState(true);
   const [syncError, setSyncError] = useState('');
   const [actionError, setActionError] = useState('');
@@ -25,16 +26,18 @@ function useStoreValue() {
   const refresh = useCallback(async () => {
     const started = version.current;
     try {
-      const [inv, shop, act] = await Promise.all([
+      const [inv, shop, act, ls] = await Promise.all([
         api<InventoryItem[]>('/api/inventory'),
         api<ShoppingItem[]>('/api/shopping'),
         api<Activity[]>('/api/activity'),
+        api<Lists>('/api/lists'),
       ]);
       // Si hubo cambios mientras cargaba, esta respuesta ya es vieja
       if (started !== version.current || saving.current > 0) return;
       setInventory(inv);
       setShopping(shop);
       setActivity(act);
+      setLists(ls);
       setSyncError('');
       setLoading(false);
     } catch {
@@ -110,7 +113,7 @@ function useStoreValue() {
   }
 
   return {
-    inventory, shopping, activity, loading,
+    inventory, shopping, activity, lists, loading,
     error: actionError || syncError,
     refresh, isPending, cycleStatus, addToShopping, markBought,
   };

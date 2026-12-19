@@ -25,6 +25,12 @@ export async function POST(req: Request) {
       WITH house AS (
         INSERT INTO houses (name, invite_code)
         VALUES (${text(body?.houseName, 'Mi Casa')}, ${code}) RETURNING id
+      ), locs AS (
+        INSERT INTO locations (house_id, name, is_default)
+        SELECT house.id, v.name, v.name = 'alacena'
+        FROM house, (VALUES ('refri'), ('alacena'), ('congelador')) AS v(name)
+      ), cats AS (
+        INSERT INTO categories (house_id, name, is_default) SELECT id, 'otros', TRUE FROM house
       )
       INSERT INTO members (house_id, name, role, token)
       SELECT id, ${member}::text, 'admin', ${token}::text FROM house`;

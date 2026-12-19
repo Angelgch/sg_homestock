@@ -16,7 +16,6 @@ export async function POST(req: Request) {
   const location = text(body.location, 'alacena');
   const status = text(body.status, 'have');
   if (!name) return fail('Falta el nombre');
-  if (!['refri', 'alacena', 'congelador'].includes(location)) return fail('Ubicación inválida');
   if (!['have', 'low', 'out'].includes(status)) return fail('Estado inválido');
 
   const house = await getHouseId();

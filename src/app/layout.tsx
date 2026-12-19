@@ -24,18 +24,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className={`${geist.className} antialiased`}>
         {session ? (
           <StoreProvider>
-            <NavMenu houseName={session.houseName} member={session.member} />
-            <div className="md:pl-64">
-              <main className="mx-auto w-full max-w-md px-4 pt-6 pb-10 md:max-w-4xl md:px-8 md:pt-10">
-                <HouseInfo />
-                <Sync>{children}</Sync>
-              </main>
-            </div>
+            <NavMenu houseName={session.houseName} member={session.member}>
+              <HouseInfo />
+              <Sync>{children}</Sync>
+            </NavMenu>
           </StoreProvider>
         ) : (
           <>
             <Header />
-            <main className="mx-auto max-w-md px-4 pt-6 pb-10"><Onboarding /></main>
+            <main className="mx-auto max-w-md px-4 pb-10 pt-6"><Onboarding /></main>
           </>
         )}
       </body>

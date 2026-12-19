@@ -5,8 +5,8 @@ export type Location = 'refri' | 'alacena' | 'congelador';
 export type InventoryItem = {
   id: string;
   name: string;
-  category: string;
-  location: Location;
+  category: string | null;
+  location: string | null;
   status: StockStatus;
   quantity_text?: string | null;
 };
@@ -24,3 +24,7 @@ export type Activity = {
   item_name: string;
   created_at: string;
 };
+
+export type ListKind = 'locations' | 'categories';
+export type ListItem = { id: string; name: string; is_default: boolean };
+export type Lists = { locations: ListItem[]; categories: ListItem[] };

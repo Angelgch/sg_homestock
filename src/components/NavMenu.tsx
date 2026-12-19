@@ -3,131 +3,114 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { BellButton, NotificationsProvider } from './NotificationBell';
 
 const links = [
-  { href: '/', label: 'Inicio' },
-  { href: '/inventario', label: 'Inventario' },
-  { href: '/compras', label: 'Compras' },
-  { href: '/mercado', label: 'Mercado' },
-  { href: '/gastos', label: 'Gastos' },
-  { href: '/casa', label: 'Casa' },
+  { href: '/', label: 'Inicio', icon: <><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><path d="M9 22V12h6v10" /></> },
+  { href: '/inventario', label: 'Inventario', icon: <><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" /><path d="m3.3 7 8.7 5 8.7-5" /><path d="M12 22V12" /></> },
+  { href: '/compras', label: 'Compras', icon: <><rect width="8" height="4" x="8" y="2" rx="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01" /></> },
+  { href: '/mercado', label: 'Mercado', icon: <><circle cx="8" cy="21" r="1" /><circle cx="19" cy="21" r="1" /><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" /></> },
+  { href: '/gastos', label: 'Gastos', icon: <><path d="M3 3v18h18" /><path d="M18 17V9M13 17V5M8 17v-3" /></> },
+  { href: '/casa', label: 'Casa', icon: <><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></> },
 ];
 
-function Brand() {
-  return (
-    <span className="flex items-center gap-3">
-      <Image src="/logo.png" alt="" width={40} height={40} />
-      <span className="text-lg font-black tracking-tight">SG HOMESTOCK</span>
-    </span>
-  );
-}
+const isDesktop = () => window.innerWidth >= 768;
 
-function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
+type Props = { houseName: string; member: string; children: ReactNode };
+
+export default function NavMenu({ houseName, member, children }: Props) {
   const pathname = usePathname();
-  return (
-    <nav className="flex flex-col gap-2">
-      {links.map((l) => {
-        const active = pathname === l.href;
-        return (
-          <Link
-            key={l.href}
-            href={l.href}
-            onClick={onNavigate}
-            aria-current={active ? 'page' : undefined}
-            className={`rounded-lg border-2 border-black px-4 py-3 font-bold ${active ? 'bg-black text-white' : 'bg-white hover:bg-neutral-200'}`}
-          >
-            {l.label}
-          </Link>
-        );
-      })}
-    </nav>
-  );
-}
+  const [expanded, setExpanded] = useState(false);
 
-function Who({ houseName, member }: { houseName: string; member: string }) {
-  return (
-    <div className="mt-auto border-t-2 border-black pt-4 text-sm">
-      <p className="font-bold">{houseName}</p>
-      <p>{member}</p>
-    </div>
-  );
-}
-
-export default function NavMenu({ houseName, member }: { houseName: string; member: string }) {
-  const [open, setOpen] = useState(false);
-
-  // Con el panel abierto: Escape lo cierra y la página de atrás no se mueve
+  // En PC arranca abierto (o como lo dejaste); en celular, siempre cerrado
   useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
-    };
-    document.addEventListener('keydown', onKey);
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
-    };
-  }, [open]);
+    try {
+      if (isDesktop()) setExpanded(localStorage.getItem('sg-nav') !== '0');
+    } catch {}
+  }, []);
+
+  function toggle() {
+    const next = !expanded;
+    setExpanded(next);
+    try {
+      if (isDesktop()) localStorage.setItem('sg-nav', next ? '1' : '0');
+    } catch {}
+  }
 
   return (
     <NotificationsProvider>
-      {/* PC: menú lateral fijo */}
-      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col gap-6 border-r-2 border-black bg-white p-4 md:flex">
-        <Link href="/"><Brand /></Link>
-        <div className="flex flex-col gap-2">
-          <NavLinks />
-          <BellButton variant="row" />
-        </div>
-        <Who houseName={houseName} member={member} />
-      </aside>
-
-      {/* Celular: barra de arriba con el logo centrado */}
-      <header className="sticky top-0 z-30 border-b-2 border-black bg-white md:hidden">
-        <div className="relative flex items-center justify-center px-4 py-3">
-          <button
-            onClick={() => setOpen(true)}
-            aria-label="Abrir menú"
-            aria-expanded={open}
-            aria-controls="menu-celular"
-            className="absolute left-3 flex h-10 w-10 flex-col items-center justify-center gap-1.5 rounded-lg border-2 border-black"
-          >
-            <span className="h-0.5 w-5 bg-black" />
-            <span className="h-0.5 w-5 bg-black" />
-            <span className="h-0.5 w-5 bg-black" />
-          </button>
-          <Link href="/"><Brand /></Link>
-          <BellButton variant="icon" />
+      {/* Barra de arriba: menú, logo y avisos */}
+      <header className="fixed inset-x-0 top-0 z-30 flex h-14 items-center gap-3 border-b-2 border-black bg-white px-3">
+        <button
+          onClick={toggle}
+          aria-label={expanded ? 'Cerrar menú' : 'Abrir menú'}
+          aria-expanded={expanded}
+          className="flex h-10 w-10 shrink-0 flex-col items-center justify-center gap-1.5 rounded-lg border-2 border-black"
+        >
+          <span className="h-0.5 w-5 bg-black" />
+          <span className="h-0.5 w-5 bg-black" />
+          <span className="h-0.5 w-5 bg-black" />
+        </button>
+        <Link href="/" className="flex items-center gap-2">
+          <Image src="/logo.png" alt="" width={36} height={36} />
+          <span className="text-lg font-black tracking-tight">SG HOMESTOCK</span>
+        </Link>
+        <div className="ml-auto">
+          <BellButton />
         </div>
       </header>
 
-      {/* Celular: panel lateral con el fondo borroso */}
-      <div className={`fixed inset-0 z-40 md:hidden ${open ? '' : 'pointer-events-none'}`} inert={!open}>
+      {/* Celular: al abrir el menú, el resto se ve borroso */}
+      {expanded && (
         <button
           aria-label="Cerrar menú"
-          tabIndex={-1}
-          onClick={() => setOpen(false)}
-          className={`absolute inset-0 bg-white/40 backdrop-blur-md transition-opacity duration-200 ${open ? 'opacity-100' : 'opacity-0'}`}
+          onClick={() => setExpanded(false)}
+          className="fixed inset-x-0 bottom-0 top-14 z-10 cursor-default bg-white/40 backdrop-blur-md md:hidden"
         />
-        <div
-          id="menu-celular"
-          className={`absolute inset-y-0 left-0 flex w-72 max-w-[85%] flex-col gap-6 border-r-2 border-black bg-white p-4 transition-transform duration-200 ${open ? 'translate-x-0' : '-translate-x-full'}`}
-        >
-          <div className="flex items-center justify-between">
-            <Brand />
-            <button
-              onClick={() => setOpen(false)}
-              aria-label="Cerrar menú"
-              className="h-10 w-10 rounded-full border-2 border-black text-xl font-bold leading-none"
-            >
-              ×
-            </button>
-          </div>
-          <NavLinks onNavigate={() => setOpen(false)} />
-          <Who houseName={houseName} member={member} />
+      )}
+
+      {/* Menú lateral: solo íconos cuando está cerrado, íconos y texto cuando está abierto */}
+      <aside
+        className={`fixed bottom-0 left-0 top-14 z-20 flex flex-col gap-2 overflow-hidden border-r-2 border-black bg-white p-2 transition-[width] duration-200 ${expanded ? 'w-64' : 'w-16'}`}
+      >
+        <nav className="flex flex-col gap-2">
+          {links.map((l) => {
+            const active = pathname === l.href;
+            return (
+              <Link
+                key={l.href}
+                href={l.href}
+                title={l.label}
+                aria-label={l.label}
+                aria-current={active ? 'page' : undefined}
+                onClick={() => !isDesktop() && setExpanded(false)}
+                className={`flex h-11 items-center gap-3 overflow-hidden whitespace-nowrap rounded-lg border-2 border-black px-2.5 font-bold ${active ? 'bg-black text-white' : 'bg-white hover:bg-neutral-200'}`}
+              >
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
+                  {l.icon}
+                </svg>
+                {expanded && <span>{l.label}</span>}
+              </Link>
+            );
+          })}
+        </nav>
+        <div className="mt-auto overflow-hidden whitespace-nowrap border-t-2 border-black pt-3 text-sm">
+          {expanded ? (
+            <>
+              <p className="font-bold">{houseName}</p>
+              <p>{member}</p>
+            </>
+          ) : (
+            <span title={`${houseName}: ${member}`} className="mx-auto flex h-9 w-9 items-center justify-center rounded-full border-2 border-black font-bold">
+              {member.charAt(0).toUpperCase()}
+            </span>
+          )}
         </div>
+      </aside>
+
+      <div className={`pl-16 pt-14 transition-[padding] duration-200 ${expanded ? 'md:pl-64' : ''}`}>
+        <main className="mx-auto w-full max-w-md px-4 pb-10 pt-6 md:max-w-4xl md:px-8 md:pt-8">{children}</main>
       </div>
     </NotificationsProvider>
   );
